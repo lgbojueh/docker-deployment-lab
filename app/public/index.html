@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker Deployment Lab</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 24px;
+      color: #eaf2ff;
+      background:
+        radial-gradient(circle at top right, #174b78, transparent 35%),
+        #08111f;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: min(680px, 100%);
+      padding: 38px;
+      background: rgba(16, 28, 45, 0.95);
+      border: 1px solid #2b405c;
+      border-radius: 20px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    .label {
+      color: #4ed8ff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+    }
+
+    p {
+      color: #a9bbd1;
+      line-height: 1.7;
+    }
+
+    button {
+      margin-top: 16px;
+      padding: 13px 20px;
+      color: #04101b;
+      background: #4ed8ff;
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    pre {
+      min-height: 130px;
+      overflow-x: auto;
+      margin-top: 24px;
+      padding: 18px;
+      color: #79e6a8;
+      background: #050b13;
+      border: 1px solid #263951;
+      border-radius: 10px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="label">FULL-STACK CONTAINER PROJECT</div>
+
+    <h1>Docker Deployment Lab</h1>
+
+    <p>
+      This frontend and Flask backend are running together inside a Docker
+      container. Select the button to request live application information
+      from the REST API.
+    </p>
+
+    <button id="check-button" type="button">
+      Check Application
+    </button>
+
+    <pre id="result">Waiting for an API request...</pre>
+  </main>
+
+  <script>
+    const button = document.getElementById("check-button");
+    const result = document.getElementById("result");
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      result.textContent = "Contacting the backend...";
+
+      try {
+        const response = await fetch("/api/info");
+
+        if (!response.ok) {
+          throw new Error(`Request failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.textContent = `Error: ${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
